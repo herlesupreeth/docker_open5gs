@@ -40,7 +40,7 @@ RUN rm -rf /usr/local/go && wget https://go.dev/dl/go1.27.5.linux-amd64.tar.gz &
 ENV PATH="/usr/local/go/bin:${PATH}"
 
 # Install the Swag command line tool for Golang
-RUN go install github.com/swaggo/swag/cmd/swag@1.16.6
+RUN go install github.com/swaggo/swag/cmd/swag@v1.16.6
 
 # Get eupf, compile and install
 RUN export PATH=$(go env GOPATH)/bin:${PATH} && \

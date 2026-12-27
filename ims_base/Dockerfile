@@ -37,7 +37,6 @@ RUN apt-get update && \
 					iputils-ping libgcrypt20-dev libjansson-dev libevent-dev libnghttp2-dev uuid-dev
 
 # Fetch Kamailio code
-COPY kamailio-copy-lump-shmem.patch /usr/local/src/
 RUN mkdir -p /usr/local/src/ && cd /usr/local/src/ && \
 	git clone https://github.com/kamailio/kamailio && \
 	cd kamailio && git checkout 16b49e0d3746b28954dc107237a8a3a827595116

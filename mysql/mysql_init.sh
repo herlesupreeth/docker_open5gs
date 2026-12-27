@@ -36,6 +36,11 @@ EOF
 
 usermod -d /var/lib/mysql/ mysql
 
+# Fix ownership: the mysql uid differs between Ubuntu releases (jammy: 101, noble: 100),
+# so a data volume created under jammy is unreadable by noble's mysql user.
+mkdir -p /var/run/mysqld
+chown -R mysql:mysql /var/lib/mysql /var/run/mysqld
+
 echo 'Waiting for MySQL to start.'
 /etc/init.d/mysql restart
 while true; do

@@ -24,7 +24,7 @@
 # OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 # OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
-FROM ubuntu:jammy
+FROM ubuntu:noble
 
 ENV DEBIAN_FRONTEND=noninteractive
 
@@ -47,6 +47,6 @@ RUN git clone https://github.com/fasferraz/SWu-IKEv2 && \
     cd SWu-IKEv2 && \
     git checkout cca31f0ee4d21e7af9c7fee3faf1e5814193430b && \
     pip3 list && \
-    pip3 install -r requirements.txt
+    pip3 install --break-system-packages -r requirements.txt
 
 CMD ["/mnt/swu_client/swu_client_init.sh"]

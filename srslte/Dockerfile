@@ -24,7 +24,7 @@
 # OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 # OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
-FROM ubuntu:jammy
+FROM ubuntu:noble
 
 ENV DEBIAN_FRONTEND=noninteractive
 
@@ -32,40 +32,40 @@ ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update && \
     apt-get -y install cmake libfftw3-dev libmbedtls-dev libboost-program-options-dev libconfig++-dev libsctp-dev git \
     libzmq3-dev libboost-system-dev libboost-test-dev libboost-thread-dev libqwt-qt5-dev qtbase5-dev \
-    software-properties-common g++ make pkg-config libpython2-dev python3-numpy swig libi2c-dev \
+    software-properties-common g++ make pkg-config python3-numpy swig libi2c-dev \
     libboost-program-options-dev libconfig++-dev net-tools iputils-ping libusb-1.0-0-dev libpython3-dev python3-numpy swig \
-    python3-distutils iproute2 wget libuhd-dev uhd-host
+    iproute2 wget libuhd-dev uhd-host libcurl4-openssl-dev libncurses-dev
 
 # Get SoapySDR, compile and install
 RUN git clone https://github.com/pothosware/SoapySDR.git && \
     cd SoapySDR && \
-    git checkout 640ac414f7c8bd77a581661d5d99372cd79419f3 && \
+    git checkout 756886fdae059444f26b9ac03a166af402a61df0 && \
     mkdir build && cd build && \
-    cmake ../ && make && make install && \
+    cmake ../ && make -j`nproc` && make install && \
     ldconfig
 
 # Get Limesuite, compile and install
 RUN git clone https://github.com/myriadrf/LimeSuite.git && \
     cd LimeSuite && \
-    git checkout 524cd2e548b11084e6f739b2dfe0f958c2e30354 && \
+    git checkout 3c53defaa338060d7d70481c68fedb6aebb41e7a && \
     mkdir builddir && cd builddir && \
-    cmake ../ && make && make install && \
+    cmake ../ && make -j`nproc` && make install && \
     ldconfig
 
 # Get BladeRF, compile and install
 RUN git clone https://github.com/Nuand/bladeRF.git && \
-    cd bladeRF/host/ && git checkout tags/2024.05 && \
+    cd bladeRF/host/ && git checkout 35174c30b009cdb335800c411f3c14d45283f12b && \
     mkdir build && cd build && \
-    cmake -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr/local -DINSTALL_UDEV_RULES=ON -DBLADERF_GROUP=plugdev ../ && make && make install && \
+    cmake -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr/local -DINSTALL_UDEV_RULES=ON -DBLADERF_GROUP=plugdev ../ && make -j`nproc` && make install && \
     ldconfig && \
     mkdir -p /etc/Nuand/bladeRF/ && \
     wget https://www.nuand.com/fpga/hostedxA4-latest.rbf --output-document /etc/Nuand/bladeRF/hostedxA4-latest.rbf
 
 # Get SoapySDR for BladeRF, compile and install
 RUN git clone https://github.com/pothosware/SoapyBladeRF.git && \
-    cd SoapyBladeRF && \
+    cd SoapyBladeRF && git checkout 14c165ff998742b6eb2274ceaf170052714aa79d && \
     mkdir build && cd build && \
-    cmake ../ && make && make install && \
+    cmake ../ && make -j`nproc` && make install && \
     ldconfig
 
 # Download FPGA images for USRP devices
@@ -73,16 +73,16 @@ RUN uhd_images_downloader
 
 # Get srsGUI, compile and install
 RUN git clone https://github.com/srsran/srsGUI && \
-    cd srsGUI/ && \
+    cd srsGUI/ && git checkout a277a1ac210b5020060360e74b6d6e027355af05 && \
     mkdir build && cd build && \
-    cmake ../ && make -j`nproc` && make install && ldconfig
+    cmake -DCMAKE_CXX_FLAGS=-DBOOST_TIMER_ENABLE_DEPRECATED ../ && make -j`nproc` && make install && ldconfig
 
 #RUN apt-get update && apt-get install -y gdb libdw-dev
 
 # Get srsLTE, compile and install
 RUN git clone https://github.com/srsran/srsRAN_4G.git && \
     cd srsRAN_4G && \
-    git checkout ec29b0c1ff79cebcbe66caa6d6b90778261c42b8 && \
+    git checkout 9d2aac7dcbc65f3bce8b9f1dd77a6fe631fd477a && \
     mkdir build && cd build && \
     cmake ../ && make -j`nproc` && make install && \
     ldconfig

@@ -24,7 +24,7 @@
 # OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 # OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
-FROM ubuntu:jammy
+FROM ubuntu:noble
 
 ENV DEBIAN_FRONTEND=noninteractive
 
@@ -47,15 +47,16 @@ RUN apt-get update && \
         gpg
 
 
-RUN curl -fsSL https://packages.redis.io/gpg | gpg --dearmor -o /usr/share/keyrings/redis-archive-keyring.gpg && \
+RUN curl -fsSL https://packages.redis.io/keys/deb | gpg --dearmor --yes -o /usr/share/keyrings/redis-archive-keyring.gpg && \
     echo "deb [signed-by=/usr/share/keyrings/redis-archive-keyring.gpg] https://packages.redis.io/deb $(lsb_release -cs) main" | tee /etc/apt/sources.list.d/redis.list && \
     apt-get update && \
     apt-get install -y --no-install-recommends redis
 
 # Get pyhss code and install
 RUN git clone https://github.com/nickvsnetworking/pyhss && \
-    cd pyhss && git checkout tags/1.0.2
-RUN cd pyhss && pip3 install -r requirements.txt
+    cd pyhss && git checkout tags/2.0.2
+# pyhss 2.0.2 dropped mysqlclient from requirements.txt, but this repo's config uses db_type: mysql (SQLAlchemy mysql:// needs the MySQLdb driver)
+RUN cd pyhss && pip3 install --break-system-packages -r requirements.txt mysqlclient
 
 RUN mkdir -p /pyhss/log/
 

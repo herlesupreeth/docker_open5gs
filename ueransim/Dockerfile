@@ -24,7 +24,7 @@
 # OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 # OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
-FROM ubuntu:jammy AS builder
+FROM ubuntu:noble AS builder
 
 ENV DEBIAN_FRONTEND=noninteractive
 
@@ -48,11 +48,11 @@ RUN apt-get update && \
 
 # Clone and build UERANSIM
 RUN git clone https://github.com/aligungr/UERANSIM && \
-    cd UERANSIM && git checkout tags/v3.2.6 && \
-    make -j`nproc`
+    cd UERANSIM && git checkout tags/v3.4.0 && \
+    CXXFLAGS='-include cstring' make -j`nproc`
 
 # Build final image
-FROM ubuntu:jammy
+FROM ubuntu:noble
 
 ENV DEBIAN_FRONTEND=noninteractive
 
